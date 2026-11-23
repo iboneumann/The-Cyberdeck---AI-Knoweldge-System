@@ -6,7 +6,7 @@ weight = 52
 +++
 
 Here the two files of the latest working loadbalancer. This script is supposed to be base for custom builds and   
-tailored versions of the Cyberdeck. They are pattern.  
+tailored versions of the Cyberdeck. They are a pattern.  
   
 Please customize to your needs under the Apache 2.0 Licence  
   
