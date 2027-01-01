@@ -5,7 +5,6 @@ title = 'Three Tier LLM stack - a super strong Cortex'
 weight = 53
 +++
   
----
   
 Back to building. I have had to rebuild my headnode python environment and did some serious OS housekeeping. That is getting rid of all that is not needed and taking space.  
 Then, it turns out that I have limited SSD space and the SSD-streaming I intended to start with needs me to upgrade from a tiny 256GB SSD to something larger of about 1T.  
@@ -15,10 +14,10 @@ a three tier LLM set up creating a "critique" system for text analytics and havi
   
 Here the DeepSeek summary:  
 
-# Three Models, One Office PC: Building a CPU-Only LLM Stack with Speculative Decoding and a Resident MoE
+# Three Models, One Office PC: Building a CPU-Only LLM Stack with Speculative Decoding
+# and a Resident MoE
 
-*A project note from a homelab cluster — how a retired Fujitsu Esprimo became a three-model inference node, what the numbers actually looked like, and where the architecture  
-goes next.*  
+*A project note from a homelab cluster — how a retired Fujitsu Esprimo became a three-model inference node, what the numbers actually looked like, and where the architecture  goes next.*  
   
 ---
   
@@ -832,6 +831,8 @@ Give me a set up based on that Cluster, please.
 Below is a setup built around the six nodes as they actually are. The core shape: **node6 is the Cortex, node4 is the second-tier pool/overflow, node5 is the portable tier,  
 and the two Pi smartcams are edge RAG/vision clients.** node3 stays out of the LLM path.  
 
+---
+
 ## 1. Node role map
 
 | Node | Hardware | Desk role | Travel role |  
@@ -847,6 +848,8 @@ vision/OCR, offline RAG store, GPRS delta-sync |
 Two hardware facts drive the layout: **there is no GPU anywhere**, so all LLM inference is CPU-bound and llama.cpp is the engine; and the  
 **Hailo-8 on node1 is a vision NPU, not an LLM accelerator** — use it for camera detection, not chat.  
   
+---
+
 ## 2. Model family and tiering
 
 Use **one family with a full size ladder** so draft/verifier tokenizers match — **Qwen2.5** is the cleanest fit (0.5B / 1.5B / 3B / 7B / 14B / 32B / 72B). Same family  
@@ -863,6 +866,8 @@ is the hard precondition for speculative decoding to pay off.
   
 Expect roughly: 7B ~8–15 tok/s, 14B ~3–6 tok/s, 32B ~1.5–3 tok/s on CPU, with speculative decoding lifting the 14B/32B noticeably. Set expectations accordingly — 14B  
 is the interactive sweet spot; 32B for hard reasoning; 72B only batch.  
+
+---
  
 ## 3. Speculative decoding configuration
 
@@ -890,6 +895,8 @@ llama-server -m qwen2.5-7b-instruct-q4_k_m.gguf \
 **Cross-LAN token exchange is not the primary path** — over 1GbE it buys throughput, not latency, and dense sharding over LAN is slower than one node. Use the  
 LAN pool for **parallel requests and ensemble verification**, not for splitting one chain.  
 
+---
+
 ## 4. Load balancer job classes (Python, on node1)
 
 Your existing SSH dispatcher becomes a scheduler with four classes:  
@@ -903,6 +910,8 @@ Your existing SSH dispatcher becomes a scheduler with four classes:
   
 Health checks over SSH; mark node5/node7 offline/online dynamically so the pool shrinks when the travel kit leaves.  
 
+---
+
 ## 5. Distillation + RAG pipeline (the "Socrates over emails" loop)
 
 - Raw emails/archive live on **node6** (64GB RAM, 256GB SSD).  
@@ -912,11 +921,15 @@ Health checks over SSH; mark node5/node7 offline/online dynamically so the pool 
 - On LAN, edge nodes retrieve-and-forward to Cortex; when travelling, they retrieve-and-generate locally at 7B quality — which is why pre-distillation matters: the field  
 system answers from high-signal conclusions rather than reasoning cold.  
   
+---
+
 ## 6. Travel mode (node5 + node1 + node7)
 
 Self-contained mini-cluster: node5 runs draft+7B; node1/node7 serve as smartcam, Hailo OCR (photograph a page → OCR → RAG), and preloaded tourguide/architecture stores.  
 No Cortex. On reconnect, sync distilled RAG deltas back to node6 over a **WireGuard/Tailscale overlay** (handles dynamic home IP and GPRS NAT cleanly — simpler than raw  
 SSH through the Fritz!Box).  
+
+---
 
 ## 7. Transport split (final)
 
@@ -932,7 +945,8 @@ that has to know which job class is synchronous and which is embarrassingly para
 Create my a cyberpunk noir style shortstory about this system in action, being in Paris for a vacation/business trip having it in a pilot suitcase like encloser with  
 a shoulder belt carry, with the laptop and smart cam connected by ethernetwire, please.  
   
-Use Case in Cyberpunk style  
+---
+### Use Case in Cyberpunk style  
  # Provenance  
   
 Rain on the Rue de Turenne came down like static on an old tube. I had the pilot case open on the café table, lid propped, the X260's screen throwing a pale wash over  
