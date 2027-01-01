@@ -1,13 +1,12 @@
++++
+date = '2026-11-23T12:03:30+01:00'
+draft = false
+title = 'Three Tier LLM stack - a super strong Cortex'
+weight = 53
++++
+  
 ---
-title: "Three Tier LLM stack - a super strong Cortex"
-draft: false
-weight = 48
-build:
-  render: never
-  list: never
-  publishResources: false
----
-
+  
 Back to building. I have had to rebuild my headnode python environment and did some serious OS housekeeping. That is getting rid of all that is not needed and taking space.  
 Then, it turns out that I have limited SSD space and the SSD-streaming I intended to start with needs me to upgrade from a tiny 256GB SSD to something larger of about 1T.  
 Now I have a system that gives me, by having already invested in maxing out the RAM to 64GB, three options for using tired LLMs. Speculative Decoding for interactive coding,  
